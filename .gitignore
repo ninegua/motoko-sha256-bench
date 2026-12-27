@@ -1,0 +1,5 @@
+/build/
+/rust/target/
+/tools/fuel_runner/target/
+/.vessel/
+__pycache__/
