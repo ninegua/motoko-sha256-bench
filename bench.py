@@ -7,6 +7,7 @@ By default this reports deterministic Wasm fuel/instruction counts via the
 
 import argparse
 import hashlib
+import json
 import statistics
 import subprocess
 import sys
@@ -167,6 +168,13 @@ def main() -> int:
         default=None,
         help="number of runs (default: 1 for instructions, 5 for time)",
     )
+    parser.add_argument(
+        "--json",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="write measured results as JSON to PATH",
+    )
     args = parser.parse_args()
     rounds = args.rounds
     if rounds is None:
@@ -217,6 +225,16 @@ def main() -> int:
             )
         print()
         print("All digests and accumulators verified against Python hashlib.sha256.")
+        if args.json:
+            data = {
+                "metric": "wasmtime_fuel_instructions",
+                "values": {
+                    key: {name: int(median(all_fuels[key][name])) for name in CASES}
+                    for key in IMPLS
+                },
+            }
+            args.json.parent.mkdir(parents=True, exist_ok=True)
+            args.json.write_text(json.dumps(data, indent=2) + "\n")
         return 0
 
     all_times = {
@@ -249,6 +267,16 @@ def main() -> int:
         )
     print()
     print("All digests and accumulators verified against Python hashlib.sha256.")
+    if args.json:
+        data = {
+            "metric": "wall_clock_seconds",
+            "values": {
+                key: {name: median(all_times[key][name]) for name in CASES}
+                for key in IMPLS
+            },
+        }
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(data, indent=2) + "\n")
     return 0
 
 

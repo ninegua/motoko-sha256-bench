@@ -46,8 +46,10 @@ pkgs.mkShell {
     ic-nix.vessel
     wasmtime
     binaryen
+    lld
     cargo
     rustc
     clippy
+    python3
   ];
 }
